@@ -1,18 +1,31 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+
+const domaineMap: Record<string, string> = {
+  "gros-oeuvre": "Gros œuvre",
+  engins: "Engins et matériel lourd",
+  outillage: "Outillage",
+  "second-oeuvre": "Second œuvre",
+  securite: "Équipements de sécurité",
+};
 
 function ContactFormInner() {
   const searchParams = useSearchParams();
-  const domaineParam = searchParams.get("domaine");
+  const domaineParam = searchParams.get("domaine") ?? "";
 
+  // La key réinitialise le formulaire si le paramètre "domaine" change dans l'URL.
+  return <ContactFormFields key={domaineParam} initialType={domaineMap[domaineParam] ?? ""} />;
+}
+
+function ContactFormFields({ initialType }: { initialType: string }) {
   const [formData, setFormData] = useState({
     nom: "",
     societe: "",
     tel: "",
     email: "",
-    type: "",
+    type: initialType,
     qte: "",
     lieu: "",
     delai: "",
@@ -20,21 +33,6 @@ function ContactFormInner() {
   });
 
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (domaineParam) {
-      const domaineMap: Record<string, string> = {
-        "gros-oeuvre": "Gros œuvre",
-        engins: "Engins et matériel lourd",
-        outillage: "Outillage",
-        "second-oeuvre": "Second œuvre",
-        securite: "Équipements de sécurité",
-      };
-      if (domaineMap[domaineParam]) {
-        setFormData((prev) => ({ ...prev, type: domaineMap[domaineParam] }));
-      }
-    }
-  }, [domaineParam]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
